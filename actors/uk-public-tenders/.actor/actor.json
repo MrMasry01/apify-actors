@@ -1,0 +1,15 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "uk-public-tenders",
+    "title": "UK Public Tenders & Contract Awards (Unofficial)",
+    "description": "Unofficial. UK public-sector tenders and contract awards from Find a Tender and Contracts Finder as clean rows. Filter by keyword, CPV, buyer, region, value and contract end date. Contact fields are not returned; names typed into a title or description by the buyer can remain.",
+    "version": "0.1",
+    "defaultMemoryMbytes": 1024,
+    "minMemoryMbytes": 512,
+    "maxMemoryMbytes": 4096,
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": { "dataset": "./dataset_schema.json" },
+    "dockerfile": "../Dockerfile"
+}

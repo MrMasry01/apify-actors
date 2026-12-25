@@ -1,0 +1,196 @@
+{
+    "$schema": "https://apify.com/schemas/v1/dataset.ide.json",
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "noticeId": {
+                "description": "Notice number on the source service.",
+                "example": "122416-2026"
+            },
+            "source": {
+                "description": "Find a Tender or Contracts Finder.",
+                "example": "Find a Tender"
+            },
+            "noticeType": {
+                "description": "tender, award, planning or other.",
+                "example": "tender"
+            },
+            "noticeTypeDetail": {
+                "description": "Type of notice in the words of the service.",
+                "example": "Contract award notice"
+            },
+            "status": {
+                "description": "open, closed or no_deadline_given for tenders; cancelled; awarded; award_intended for a planned direct award; planned; updated. Worked out at the start of the run.",
+                "example": "open"
+            },
+            "title": {
+                "description": "Notice title. Email addresses, phone numbers and titled personal names are cut out by rules. Names typed in by the buyer can remain."
+            },
+            "description": {
+                "description": "Up to 800 characters. Sentences with contact details are cut by rules. Names typed in by the buyer can remain."
+            },
+            "descriptionShortened": {
+                "description": "True when the description was longer than 800 characters."
+            },
+            "buyerName": {
+                "description": "Buying organisation.",
+                "example": "Watford Borough Council"
+            },
+            "cpvCodes": {
+                "description": "CPV category codes, at most 30."
+            },
+            "cpvDescriptions": {
+                "description": "Names of the CPV codes."
+            },
+            "category": {
+                "description": "goods, services or works.",
+                "example": "services"
+            },
+            "regions": {
+                "description": "Region names of the place of delivery."
+            },
+            "regionSource": {
+                "description": "delivery = stated in the notice; postcode = worked out from the delivery postcode; buyer = the buyer's own region.",
+                "example": "delivery"
+            },
+            "value": {
+                "description": "Value in the currency shown. Different lots are added up. Empty when the notice gives none.",
+                "example": 250000
+            },
+            "valueMin": {
+                "description": "Lower end of a value range, if given."
+            },
+            "currency": {
+                "description": "Currency code.",
+                "example": "GBP"
+            },
+            "valueBasis": {
+                "description": "awarded or estimated.",
+                "example": "estimated"
+            },
+            "valueIncludesVat": {
+                "description": "True when only a value with VAT is given. Null when the service does not say."
+            },
+            "publishedAt": {
+                "description": "When this version of the notice was published.",
+                "example": "2026-12-24T17:44:55Z"
+            },
+            "deadline": {
+                "description": "Deadline for tenders or requests to take part."
+            },
+            "awardDate": {
+                "description": "Date of the award or signature, YYYY-MM-DD."
+            },
+            "contractStart": {
+                "description": "First day of the contract."
+            },
+            "contractEnd": {
+                "description": "Last day of the contract without extensions.",
+                "example": "2032-08-31"
+            },
+            "contractEndWithExtensions": {
+                "description": "Last possible day if all extensions are used, when given."
+            },
+            "supplierNames": {
+                "description": "Winning suppliers, at most 50. Names that may belong to a private person are left out, including real organisations whose name does not show that they are one."
+            },
+            "supplierCompanyNumbers": {
+                "description": "Companies House numbers given in the notice."
+            },
+            "suppliersListed": {
+                "description": "Number of suppliers in the notice."
+            },
+            "suppliersWithheld": {
+                "description": "Number of supplier names left out because they may belong to a private person."
+            },
+            "smeSuitable": {
+                "description": "Whether the buyer marked the contract as suitable for small and medium-sized enterprises."
+            },
+            "procurementMethod": {
+                "description": "Procedure, for example Open procedure."
+            },
+            "url": {
+                "description": "Link to the official notice.",
+                "example": "https://www.find-tender.service.gov.uk/Notice/122416-2026"
+            },
+            "alsoPublishedAt": {
+                "description": "Link to the copy on the other service, when one was recognised."
+            },
+            "ocid": {
+                "description": "Procurement process number shared by related notices."
+            },
+            "licence": {
+                "description": "Attribution statement to keep with the data."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Tenders",
+            "transformation": {
+                "fields": [
+                    "publishedAt",
+                    "status",
+                    "title",
+                    "buyerName",
+                    "value",
+                    "currency",
+                    "deadline",
+                    "regions",
+                    "cpvDescriptions",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "url": {
+                        "label": "Notice",
+                        "format": "link"
+                    },
+                    "publishedAt": {
+                        "label": "Published",
+                        "format": "date"
+                    },
+                    "title": {
+                        "label": "Title"
+                    }
+                }
+            }
+        },
+        "awards": {
+            "title": "Awards",
+            "transformation": {
+                "fields": [
+                    "publishedAt",
+                    "title",
+                    "buyerName",
+                    "supplierNames",
+                    "value",
+                    "currency",
+                    "awardDate",
+                    "contractEnd",
+                    "contractEndWithExtensions",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "url": {
+                        "label": "Notice",
+                        "format": "link"
+                    },
+                    "publishedAt": {
+                        "label": "Published",
+                        "format": "date"
+                    },
+                    "title": {
+                        "label": "Title"
+                    }
+                }
+            }
+        }
+    }
+}

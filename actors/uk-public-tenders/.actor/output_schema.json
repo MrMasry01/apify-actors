@@ -1,0 +1,19 @@
+{
+    "$schema": "https://apify.com/schemas/v1/output.ide.json",
+    "actorOutputSchemaVersion": 1,
+    "title": "UK Public Tenders output",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "Notices",
+            "description": "One row per saved notice.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "report": {
+            "type": "string",
+            "title": "Run report",
+            "description": "How many notices were read, left out and saved, and whether both services were read completely.",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/RUN_REPORT"
+        }
+    }
+}

@@ -1,0 +1,203 @@
+{
+    "$schema": "https://apify.com/schemas/v1/input.ide.json",
+    "title": "UK Public Tenders & Contract Awards",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "noticeTypes": {
+            "title": "Notice types",
+            "type": "array",
+            "description": "Which notices to return. An empty list returns all types.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "tender",
+                    "award",
+                    "planning",
+                    "other"
+                ],
+                "enumTitles": [
+                    "Tenders (contracts to bid on)",
+                    "Contract awards (who won)",
+                    "Planning and early market notices",
+                    "Contract changes, performance and dynamic markets"
+                ]
+            },
+            "uniqueItems": true,
+            "default": [
+                "tender"
+            ],
+            "prefill": [
+                "tender"
+            ]
+        },
+        "keywords": {
+            "title": "Keywords",
+            "type": "array",
+            "description": "Return notices with at least one of these words or phrases in the title, description or lots. Whole words, any case. Add * for word beginnings: clean* finds cleaning.",
+            "editor": "stringList",
+            "prefill": [
+                "software"
+            ]
+        },
+        "excludeKeywords": {
+            "title": "Exclude keywords",
+            "type": "array",
+            "description": "Leave out notices that contain any of these words or phrases.",
+            "editor": "stringList"
+        },
+        "cpvCodes": {
+            "title": "CPV codes",
+            "type": "array",
+            "description": "Procurement category codes. 72000000 or 72 returns every IT services code, 45 every construction code.",
+            "editor": "stringList"
+        },
+        "buyers": {
+            "title": "Buyer name contains",
+            "type": "array",
+            "description": "Return only buyers whose name contains one of these texts, for example NHS or Leeds City Council.",
+            "editor": "stringList"
+        },
+        "openOnly": {
+            "title": "Open tenders only",
+            "type": "boolean",
+            "description": "Return only tenders whose deadline is still in the future and that are not cancelled. Tenders without a deadline are left out.",
+            "default": false
+        },
+        "regions": {
+            "title": "Regions",
+            "type": "array",
+            "description": "Where the work is delivered. Taken from the notice, or from the postcode or the buyer's address when the notice names no region.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "North East",
+                    "North West",
+                    "Yorkshire and the Humber",
+                    "East Midlands",
+                    "West Midlands",
+                    "East of England",
+                    "London",
+                    "South East",
+                    "South West",
+                    "Wales",
+                    "Scotland",
+                    "Northern Ireland"
+                ],
+                "enumTitles": [
+                    "North East",
+                    "North West",
+                    "Yorkshire and the Humber",
+                    "East Midlands",
+                    "West Midlands",
+                    "East of England",
+                    "London",
+                    "South East",
+                    "South West",
+                    "Wales",
+                    "Scotland",
+                    "Northern Ireland"
+                ]
+            },
+            "uniqueItems": true,
+            "sectionCaption": "Region, value and dates"
+        },
+        "includeWideAreas": {
+            "title": "Include UK-wide and England-wide notices",
+            "type": "boolean",
+            "description": "When you choose regions, also return notices that cover the whole UK or England.",
+            "default": true
+        },
+        "minValue": {
+            "title": "Minimum value (GBP)",
+            "type": "integer",
+            "description": "Leave out notices below this value.",
+            "minimum": 0
+        },
+        "maxValue": {
+            "title": "Maximum value (GBP)",
+            "type": "integer",
+            "description": "Leave out notices above this value.",
+            "minimum": 0
+        },
+        "includeUnknownValue": {
+            "title": "Keep notices without a value",
+            "type": "boolean",
+            "description": "When you set a value range, also return notices that give no value or a value in another currency.",
+            "default": false
+        },
+        "publishedWithinDays": {
+            "title": "Published in the last days",
+            "type": "integer",
+            "description": "Counted back from the start of the run. Ignored when Published from is set.",
+            "default": 7,
+            "prefill": 7,
+            "minimum": 1,
+            "maximum": 92
+        },
+        "wholeDaysOnly": {
+            "title": "Whole days only",
+            "type": "boolean",
+            "description": "Count whole UK calendar days up to yesterday. A daily schedule with 1 day then covers each day once.",
+            "default": false
+        },
+        "publishedFrom": {
+            "title": "Published from",
+            "type": "string",
+            "description": "First day, YYYY-MM-DD, UK time. At most 92 days per run.",
+            "editor": "datepicker",
+            "dateType": "absolute"
+        },
+        "publishedTo": {
+            "title": "Published to",
+            "type": "string",
+            "description": "Last day, YYYY-MM-DD, included. Empty means now.",
+            "editor": "datepicker",
+            "dateType": "absolute"
+        },
+        "contractEndsFrom": {
+            "title": "Contract ends from",
+            "type": "string",
+            "description": "Return only notices whose contract ends on or after this day. Notices without an end date are left out. A default run mostly returns contracts just signed. To find contracts coming up for renewal, choose contract awards and set Published from/to to the period when the old contract was awarded, often years back, at most 92 days per run.",
+            "editor": "datepicker",
+            "dateType": "absolute"
+        },
+        "contractEndsTo": {
+            "title": "Contract ends to",
+            "type": "string",
+            "description": "Return only notices whose contract ends on or before this day.",
+            "editor": "datepicker",
+            "dateType": "absolute"
+        },
+        "sources": {
+            "title": "Services",
+            "type": "array",
+            "description": "Which services to read. Empty means both.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "findATender",
+                    "contractsFinder"
+                ],
+                "enumTitles": [
+                    "Find a Tender",
+                    "Contracts Finder"
+                ]
+            },
+            "uniqueItems": true,
+            "sectionCaption": "Source and limit"
+        },
+        "maxItems": {
+            "title": "Maximum notices",
+            "type": "integer",
+            "description": "The newest matching notices are saved up to this number. You pay per notice saved.",
+            "default": 100,
+            "prefill": 20,
+            "minimum": 1,
+            "maximum": 50000
+        }
+    }
+}
