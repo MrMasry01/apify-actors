@@ -1,0 +1,13 @@
+{
+    "$schema": "https://apify.com/schemas/v1/output.ide.json",
+    "actorOutputSchemaVersion": 1,
+    "title": "UK Visa Sponsor Checker output",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "Results",
+            "description": "One row per checked company, enriched dataset item or sponsor.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        }
+    }
+}

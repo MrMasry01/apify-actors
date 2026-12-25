@@ -1,0 +1,26 @@
+{
+    "name": "uk-visa-sponsor-checker",
+    "version": "0.1.0",
+    "type": "module",
+    "description": "Checks company lists and job datasets against the UK register of licensed visa sponsors.",
+    "engines": { "node": ">=22" },
+    "dependencies": {
+        "apify": "^4.0.0",
+        "csv-parse": "^6.0.0"
+    },
+    "devDependencies": {
+        "@apify/tsconfig": "^0.2.0",
+        "@types/node": "^24.0.0",
+        "tsx": "^4.20.3",
+        "typescript": "^6.0.0",
+        "vitest": "^5.0.0"
+    },
+    "scripts": {
+        "start": "tsx src/main.ts",
+        "start:prod": "node dist/main.js",
+        "build": "tsc",
+        "test": "vitest run"
+    },
+    "private": true,
+    "license": "UNLICENSED"
+}

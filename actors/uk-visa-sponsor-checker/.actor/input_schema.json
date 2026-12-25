@@ -1,0 +1,155 @@
+{
+    "$schema": "https://apify.com/schemas/v1/input.ide.json",
+    "title": "UK Visa Sponsor Checker input",
+    "description": "Check your own companies or a jobs dataset, or browse the register.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "mode": {
+            "title": "What to do",
+            "type": "string",
+            "description": "<b>Check</b> looks up the companies you provide. <b>Browse</b> lists sponsors from the register that fit the filters below.",
+            "editor": "select",
+            "enum": [
+                "check",
+                "browse"
+            ],
+            "enumTitles": [
+                "Check my companies",
+                "Browse the register"
+            ],
+            "default": "check"
+        },
+        "companies": {
+            "title": "Companies to check",
+            "type": "array",
+            "description": "One company per line. Add a town after a | to settle ties between companies with the same name, for example <code>Lighthouse Ltd | Leeds</code>.",
+            "editor": "stringList",
+            "items": {
+                "type": "string"
+            },
+            "prefill": [
+                "Monzo Bank Ltd",
+                "Deliveroo",
+                "Google",
+                "Tesco Stores Limited",
+                "Some Company That Does Not Exist Ltd"
+            ],
+            "sectionCaption": "Check mode"
+        },
+        "datasetId": {
+            "title": "Dataset to enrich",
+            "type": "string",
+            "description": "A dataset with jobs or leads, for example the output of a job scraper. Every item is returned with an added <code>ukSponsor</code> object. Each distinct company is charged once, however many items it has.",
+            "editor": "resourcePicker",
+            "resourceType": "dataset",
+            "resourcePermissions": [
+                "READ"
+            ]
+        },
+        "companyField": {
+            "title": "Company name field",
+            "type": "string",
+            "description": "Field in the dataset that holds the company name. Use dots for nested fields, for example <code>company.name</code>. Leave empty to detect common names such as companyName, company or employer.",
+            "editor": "textfield"
+        },
+        "townField": {
+            "title": "Town field",
+            "type": "string",
+            "description": "Optional field in the dataset that holds the town. It is only used to settle ties between companies with the same name.",
+            "editor": "textfield"
+        },
+        "resultFilter": {
+            "title": "Which results to save",
+            "type": "string",
+            "description": "Limits what is saved to the dataset. Every checked company is charged, including the ones this filter leaves out.",
+            "editor": "select",
+            "enum": [
+                "all",
+                "licensed_or_possible",
+                "licensed"
+            ],
+            "enumTitles": [
+                "Everything",
+                "Licensed and possible matches",
+                "Licensed only"
+            ],
+            "default": "all"
+        },
+        "nameContains": {
+            "title": "Name contains",
+            "type": "array",
+            "description": "Whole words that must appear in the organisation or trading name. Several entries work as alternatives.",
+            "editor": "stringList",
+            "items": {
+                "type": "string"
+            },
+            "sectionCaption": "Browse mode"
+        },
+        "towns": {
+            "title": "Towns or counties",
+            "type": "array",
+            "description": "Whole-word match on the town and county columns, for example Leeds or Kent.",
+            "editor": "stringList",
+            "items": {
+                "type": "string"
+            }
+        },
+        "routes": {
+            "title": "Visa routes",
+            "type": "array",
+            "description": "Only sponsors licensed for at least one of these routes.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "Skilled Worker",
+                    "Global Business Mobility: Senior or Specialist Worker",
+                    "Global Business Mobility: Graduate Trainee",
+                    "Global Business Mobility: UK Expansion Worker",
+                    "Global Business Mobility: Service Supplier",
+                    "Global Business Mobility: Secondment Worker",
+                    "Tier 2 Ministers of Religion",
+                    "Creative Worker",
+                    "Charity Worker",
+                    "International Sportsperson",
+                    "Religious Worker",
+                    "Government Authorised Exchange",
+                    "International Agreement",
+                    "Scale-up",
+                    "Seasonal Worker"
+                ]
+            },
+            "uniqueItems": true
+        },
+        "ratings": {
+            "title": "Ratings",
+            "type": "array",
+            "description": "Only sponsors with one of these ratings on the selected route.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "A",
+                    "B",
+                    "UK Expansion Worker: Provisional"
+                ],
+                "enumTitles": [
+                    "A (includes Premium and SME+)",
+                    "B",
+                    "Provisional (UK Expansion Worker)"
+                ]
+            },
+            "uniqueItems": true
+        },
+        "maxItems": {
+            "title": "Maximum companies",
+            "type": "integer",
+            "description": "Stops after this many distinct companies in check mode, or this many sponsors in browse mode.",
+            "default": 1000,
+            "minimum": 1,
+            "maximum": 200000,
+            "sectionCaption": "Limits"
+        }
+    }
+}

@@ -1,0 +1,305 @@
+{
+    "$schema": "https://apify.com/schemas/v1/dataset.ide.json",
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "companyQuery": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Company name as you entered it.",
+                "example": "Deliveroo"
+            },
+            "townQuery": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Town you supplied, if any."
+            },
+            "status": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "licensed = the name is on the register; possible = a similar name is, check it yourself; not_found = no entry under this name.",
+                "enum": [
+                    "licensed",
+                    "possible",
+                    "not_found",
+                    null
+                ],
+                "example": "licensed"
+            },
+            "matchType": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "How the match was made: exact_name, name_variant, abbreviation, related_name, starts_with, shorter_name, trading_name, similar_spelling or none.",
+                "example": "trading_name"
+            },
+            "confidence": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "0 to 100. A fixed score per matching rule, not a statistical probability.",
+                "example": 97
+            },
+            "organisationName": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Name on the register.",
+                "example": "Roofoods Ltd"
+            },
+            "tradingName": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Trading name, when the register lists one.",
+                "example": "Deliveroo"
+            },
+            "personalNameWithheld": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "True when the legal name looks like a sole trader's own name and only the trading name is shown."
+            },
+            "townCity": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Town or city on the register.",
+                "example": "London"
+            },
+            "county": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "County on the register."
+            },
+            "routes": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "items": {
+                    "type": "string"
+                },
+                "description": "Visa routes the organisation is licensed for."
+            },
+            "ratings": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "items": {
+                    "type": "string"
+                },
+                "description": "Licence ratings, for example A, B or A (Premium)."
+            },
+            "workerTypes": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "items": {
+                    "type": "string"
+                },
+                "description": "Worker, Temporary Worker or both."
+            },
+            "hasSkilledWorkerRoute": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "True when the matched organisation holds the Skilled Worker route. Null when nothing matched.",
+                "example": true
+            },
+            "alternativeCount": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Number of other register entries that fit the same rule."
+            },
+            "alternatives": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "items": {
+                    "type": "object"
+                },
+                "description": "Up to five of those entries."
+            },
+            "registerUpdatedAt": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "When GOV.UK last updated the register.",
+                "example": "2026-12-24T09:34:17Z"
+            },
+            "sourceUrl": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "GOV.UK page of the register."
+            },
+            "attribution": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Licence statement required by the Open Government Licence."
+            },
+            "ukSponsor": {
+                "type": [
+                    "object",
+                    "null"
+                ],
+                "description": "Dataset mode only: the check result, added to your original item. It has the fields listed above."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Companies",
+            "transformation": {
+                "fields": [
+                    "companyQuery",
+                    "status",
+                    "confidence",
+                    "organisationName",
+                    "tradingName",
+                    "townCity",
+                    "hasSkilledWorkerRoute",
+                    "routes",
+                    "ratings",
+                    "matchType"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "companyQuery": {
+                        "label": "Company checked",
+                        "format": "text"
+                    },
+                    "status": {
+                        "label": "Status",
+                        "format": "text"
+                    },
+                    "confidence": {
+                        "label": "Confidence",
+                        "format": "number"
+                    },
+                    "organisationName": {
+                        "label": "Name on register",
+                        "format": "text"
+                    },
+                    "tradingName": {
+                        "label": "Trading name",
+                        "format": "text"
+                    },
+                    "townCity": {
+                        "label": "Town",
+                        "format": "text"
+                    },
+                    "hasSkilledWorkerRoute": {
+                        "label": "Skilled Worker",
+                        "format": "boolean"
+                    },
+                    "routes": {
+                        "label": "Routes",
+                        "format": "array"
+                    },
+                    "ratings": {
+                        "label": "Rating",
+                        "format": "array"
+                    },
+                    "matchType": {
+                        "label": "Match type",
+                        "format": "text"
+                    }
+                }
+            }
+        },
+        "enriched": {
+            "title": "Enriched dataset",
+            "transformation": {
+                "flatten": [
+                    "ukSponsor"
+                ],
+                "fields": [
+                    "ukSponsor.companyQuery",
+                    "ukSponsor.status",
+                    "ukSponsor.confidence",
+                    "ukSponsor.organisationName",
+                    "ukSponsor.tradingName",
+                    "ukSponsor.townCity",
+                    "ukSponsor.hasSkilledWorkerRoute",
+                    "ukSponsor.routes",
+                    "ukSponsor.ratings",
+                    "ukSponsor.matchType"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "ukSponsor.companyQuery": {
+                        "label": "Company checked",
+                        "format": "text"
+                    },
+                    "ukSponsor.status": {
+                        "label": "Status",
+                        "format": "text"
+                    },
+                    "ukSponsor.confidence": {
+                        "label": "Confidence",
+                        "format": "number"
+                    },
+                    "ukSponsor.organisationName": {
+                        "label": "Name on register",
+                        "format": "text"
+                    },
+                    "ukSponsor.tradingName": {
+                        "label": "Trading name",
+                        "format": "text"
+                    },
+                    "ukSponsor.townCity": {
+                        "label": "Town",
+                        "format": "text"
+                    },
+                    "ukSponsor.hasSkilledWorkerRoute": {
+                        "label": "Skilled Worker",
+                        "format": "boolean"
+                    },
+                    "ukSponsor.routes": {
+                        "label": "Routes",
+                        "format": "array"
+                    },
+                    "ukSponsor.ratings": {
+                        "label": "Rating",
+                        "format": "array"
+                    },
+                    "ukSponsor.matchType": {
+                        "label": "Match type",
+                        "format": "text"
+                    }
+                }
+            }
+        }
+    }
+}
