@@ -40,7 +40,7 @@
         "datasetId": {
             "title": "Dataset to enrich",
             "type": "string",
-            "description": "A dataset with jobs or leads, for example the output of a job scraper. Every item is returned with an added <code>ukSponsor</code> object. Each distinct company is charged once, however many items it has.",
+            "description": "A dataset with jobs or leads, for example the output of a job scraper. Every item is returned with an added <code>ukSponsor</code> object. Each company name is charged once per run, however many items or towns it has. Acme and Acme Ltd count as two names.",
             "editor": "resourcePicker",
             "resourceType": "dataset",
             "resourcePermissions": [
@@ -56,7 +56,7 @@
         "townField": {
             "title": "Town field",
             "type": "string",
-            "description": "Optional field in the dataset that holds the town. It is only used to settle ties between companies with the same name.",
+            "description": "Optional field in the dataset that holds the town. It is only used to settle ties between companies with the same name and does not change the price.",
             "editor": "textfield"
         },
         "resultFilter": {
@@ -145,7 +145,7 @@
         "maxItems": {
             "title": "Maximum companies",
             "type": "integer",
-            "description": "Stops after this many distinct companies in check mode, or this many sponsors in browse mode.",
+            "description": "Stops after this many distinct company names in check mode, or this many sponsors in browse mode.",
             "default": 1000,
             "minimum": 1,
             "maximum": 200000,

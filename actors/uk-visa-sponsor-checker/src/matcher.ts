@@ -105,8 +105,12 @@ export class SponsorMatcher {
 
     match(name: string, town?: string | null): MatchResult {
         const { legal, trading } = splitTradingName(name);
-        let candidates = this.findCandidates(nameKeys(legal));
-        if (!candidates.length && trading) candidates = this.findCandidates(nameKeys(trading));
+        let query = nameKeys(legal);
+        let candidates = this.findCandidates(query);
+        if (!candidates.length && trading) {
+            query = nameKeys(trading);
+            candidates = this.findCandidates(query);
+        }
         if (!candidates.length) {
             return { status: 'not_found', matchType: 'none', confidence: 0, sponsor: null, alternatives: [], alternativeCount: 0 };
         }
@@ -127,9 +131,14 @@ export class SponsorMatcher {
                 a.entry.sponsor.organisationName.localeCompare(b.entry.sponsor.organisationName),
         );
         const best = ranked[0]!;
+        // Unrelated organisations share one-word names ("Wise", "Subway"), so one word alone never proves a licence.
+        // It has to come with the legal form that is on the register.
+        const words = best.type === 'exact_name' ? query.core : query.brand;
+        const isBareWord =
+            best.type !== 'abbreviation' && !words.includes(' ') && (!query.legalForm || !best.entry.keys.legalForm);
         const others = [...new Set(ranked.map((c) => c.entry.sponsor))].filter((s) => s !== best.entry.sponsor);
         return {
-            status: best.confidence >= 90 ? 'licensed' : 'possible',
+            status: best.confidence >= 90 && !isBareWord ? 'licensed' : 'possible',
             matchType: best.type,
             confidence: best.confidence,
             sponsor: best.entry.sponsor,

@@ -1,11 +1,14 @@
+import { createHash } from 'node:crypto';
+
 import { Actor, log } from 'apify';
 
+import { CompanyChecker } from './checker.js';
+import type { CheckProgress, Item } from './checker.js';
 import { detectCompanyField, InputError, parseInput, readField } from './input.js';
-import type { ActorInput, CompanyQuery, RawInput } from './input.js';
+import type { ActorInput, RawInput } from './input.js';
 import { SponsorMatcher } from './matcher.js';
-import { nameKeys, normalise } from './normalise.js';
-import { browseRow, checkRow, filterSponsors, passesResultFilter } from './output.js';
-import type { CheckRow } from './output.js';
+import { normalise } from './normalise.js';
+import { browseRow, filterSponsors } from './output.js';
 import { downloadRegister } from './register.js';
 import type { RegisterFile, Sponsor } from './register.js';
 
@@ -14,85 +17,39 @@ const COMPANY_CHECKED = 'company-checked';
 const SPONSOR_RECORD = 'sponsor-record';
 const BATCH_SIZE = 100;
 const DATASET_PAGE_SIZE = 1000;
-
-type Item = Record<string, unknown>;
+/** Record in the default key-value store that lets a restarted run continue without charging twice. */
+const PROGRESS_KEY = 'RUN_PROGRESS';
 
 const budgetFor = (eventName: string): number =>
     Actor.getChargingManager().calculateMaxEventChargeCountWithinLimit(eventName);
 
-/** Saves rows first and charges afterwards, so nobody pays for a row that was not delivered. */
-async function deliver(rows: Item[], eventName: string, units: number): Promise<void> {
-    if (rows.length) await Actor.pushData(rows);
-    if (units > 0) await Actor.charge({ eventName, count: units });
-}
+const fingerprint = (input: ActorInput): string => createHash('sha256').update(JSON.stringify(input)).digest('hex');
 
-interface CheckStats {
-    companies: number;
-    licensed: number;
-    possible: number;
-    notFound: number;
-    rows: number;
-    skippedItems: number;
-    limitReached: boolean;
+/** Progress of this same run before a migration, reboot or resurrection. Ignored if the input is different. */
+async function loadProgress<T extends object>(input: ActorInput): Promise<T | null> {
+    const saved = await Actor.getValue<{ input: string; progress: T }>(PROGRESS_KEY);
+    if (saved?.input !== fingerprint(input)) return null;
+    log.info('Continuing a restarted run. Work that was already charged is not charged again.');
+    return saved.progress;
 }
 
 /**
- * Checks each distinct company once. A company that appears again (200 jobs at one employer)
- * reuses the first answer and is not charged again.
+ * Saves rows first and charges last, so nobody pays for a row that was not delivered. The progress is
+ * recorded before the charge: if the run dies in between, the batch is free instead of charged twice.
  */
-class CompanyChecker {
-    readonly stats: CheckStats = {
-        companies: 0, licensed: 0, possible: 0, notFound: 0, rows: 0, skippedItems: 0, limitReached: false,
-    };
-    private readonly answers = new Map<string, CheckRow>();
-    private rows: Item[] = [];
-    private pendingUnits = 0;
-
-    constructor(
-        private readonly matcher: SponsorMatcher,
-        private readonly file: RegisterFile,
-        private readonly input: ActorInput,
-    ) {}
-
-    /** Returns false when the run has to stop: spending limit or maxItems reached. */
-    async handle(query: CompanyQuery, item?: Item): Promise<boolean> {
-        const { core, legalForm } = nameKeys(query.name);
-        const key = [core || query.name, legalForm, normalise(query.town ?? '')].join('|');
-        let answer = this.answers.get(key);
-        if (answer && !item) return true;
-        if (!answer) {
-            if (this.stats.companies >= this.input.maxItems) return false;
-            if (budgetFor(COMPANY_CHECKED) - this.pendingUnits < 1) {
-                this.stats.limitReached = true;
-                return false;
-            }
-            const match = this.matcher.match(query.name, query.town);
-            answer = checkRow(query, match, this.file);
-            this.answers.set(key, answer);
-            this.pendingUnits++;
-            this.stats.companies++;
-            if (match.status === 'licensed') this.stats.licensed++;
-            else if (match.status === 'possible') this.stats.possible++;
-            else this.stats.notFound++;
-        }
-        if (passesResultFilter(answer.status, this.input.resultFilter)) {
-            this.rows.push(item ? { ...item, ukSponsor: answer } : answer);
-            this.stats.rows++;
-        }
-        if (this.pendingUnits >= BATCH_SIZE || this.rows.length >= DATASET_PAGE_SIZE) await this.flush();
-        return true;
-    }
-
-    async flush(): Promise<void> {
-        const { rows, pendingUnits } = this;
-        this.rows = [];
-        this.pendingUnits = 0;
-        await deliver(rows, COMPANY_CHECKED, pendingUnits);
-    }
+async function deliver(input: ActorInput, rows: Item[], eventName: string, units: number, progress: object): Promise<void> {
+    if (rows.length) await Actor.pushData(rows);
+    await Actor.setValue(PROGRESS_KEY, { input: fingerprint(input), progress });
+    if (units > 0) await Actor.charge({ eventName, count: units });
 }
 
 async function runCheck(input: ActorInput, sponsors: Sponsor[], file: RegisterFile): Promise<string> {
-    const checker = new CompanyChecker(new SponsorMatcher(sponsors), file, input);
+    const billing = {
+        budget: () => budgetFor(COMPANY_CHECKED),
+        deliver: async (rows: Item[], units: number, progress: CheckProgress) => deliver(input, rows, COMPANY_CHECKED, units, progress),
+    };
+    const previous = await loadProgress<CheckProgress>(input);
+    const checker = new CompanyChecker(new SponsorMatcher(sponsors), file, input, billing, previous);
     let proceed = true;
     for (const company of input.companies) {
         proceed = await checker.handle(company);
@@ -122,7 +79,7 @@ async function runCheck(input: ActorInput, sponsors: Sponsor[], file: RegisterFi
             for (const item of items) {
                 const name = readField(item, field!);
                 if (!name || !normalise(name)) {
-                    checker.stats.skippedItems++;
+                    checker.skip();
                     continue;
                 }
                 const town = input.townField ? readField(item, input.townField) : null;
@@ -147,7 +104,7 @@ async function runCheck(input: ActorInput, sponsors: Sponsor[], file: RegisterFi
 async function runBrowse(input: ActorInput, sponsors: Sponsor[], file: RegisterFile): Promise<string> {
     const found = filterSponsors(sponsors, input);
     const wanted = found.slice(0, input.maxItems);
-    let saved = 0;
+    let saved = (await loadProgress<{ saved: number }>(input))?.saved ?? 0;
     let limitReached = false;
     while (saved < wanted.length) {
         const batch = wanted.slice(saved, saved + Math.min(BATCH_SIZE, budgetFor(SPONSOR_RECORD)));
@@ -155,8 +112,8 @@ async function runBrowse(input: ActorInput, sponsors: Sponsor[], file: RegisterF
             limitReached = true;
             break;
         }
-        await deliver(batch.map((sponsor) => browseRow(sponsor, file)), SPONSOR_RECORD, batch.length);
         saved += batch.length;
+        await deliver(input, batch.map((sponsor) => browseRow(sponsor, file)), SPONSOR_RECORD, batch.length, { saved });
     }
     const stopped = limitReached ? ' Stopped early: the maximum cost set for this run was reached.' : '';
     return `Saved ${saved} of ${found.length} matching sponsors.${stopped}`;

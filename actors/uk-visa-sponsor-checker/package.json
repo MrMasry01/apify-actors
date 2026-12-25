@@ -11,6 +11,7 @@
     "devDependencies": {
         "@apify/tsconfig": "^0.2.0",
         "@types/node": "^24.0.0",
+        "ajv": "^8.20.0",
         "tsx": "^4.20.3",
         "typescript": "^6.0.0",
         "vitest": "^5.0.0"

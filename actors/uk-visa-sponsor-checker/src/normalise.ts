@@ -89,7 +89,8 @@ const ORGANISATION_WORD =
 
 /**
  * Sole traders appear in the register under their own name. That is personal data, which the
- * Open Government Licence does not cover, so this Actor does not return or match it.
+ * Open Government Licence does not cover, so this Actor tries not to return or match it.
+ * This is a rule of thumb: a plain name without a title or trading name is not recognised.
  */
 export function looksLikeIndividual(legalName: string, hasTradingName: boolean): boolean {
     // "Dr Martens Airwair Limited" is a company; "Dr Jane Doe" is not.
