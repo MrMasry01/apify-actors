@@ -102,7 +102,7 @@ Each row also has the county, worker types, up to five alternative entries, the 
 
 ## How much does it cost?
 
-You pay **$0.0015 per company checked** ($1.50 per 1,000) and the same per sponsor in browse mode. Silver and Gold plans pay less. Companies that are not found are charged too, because the check was done. So are companies left out by the result filter. Blank lines and repeats of the same company name are free, also with another town. "Acme" and "Acme Ltd" count as two names. The **Pricing** tab always shows the current price.
+You pay **$0.0015 per company checked** ($1.50 per 1,000) and the same per sponsor in browse mode. Companies that are not found are charged too, because the check was done. So are companies left out by the result filter. Blank lines and repeats of the same company name are free, also with another town. "Acme" and "Acme Ltd" count as two names. The **Pricing** tab always shows the current price.
 
 Set a maximum cost for the run and the Actor stops when it is reached, keeping what it has saved.
 
