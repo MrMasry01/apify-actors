@@ -36,6 +36,12 @@ describe('parseRegister', () => {
         expect(sponsors[0]).toMatchObject({ organisationName: 'Corner Shop', tradingName: null, personalNameWithheld: true });
         expect(JSON.stringify(sponsors)).not.toContain('Jane');
     });
+    it('leaves out a sole trader entry that stops at "T/A"', () => {
+        const { sponsors } = parseRegister(`${HEADER}Jane Example T/A,Bath,,Worker (A rating),Skilled Worker\nAcme Ltd T/A,Bath,,Worker (A rating),Skilled Worker\n`, 1);
+        expect(sponsors).toHaveLength(1);
+        expect(sponsors[0]).toMatchObject({ organisationName: 'Acme Ltd', personalNameWithheld: false });
+        expect(JSON.stringify(sponsors)).not.toContain('Jane');
+    });
     it('rejects a changed layout and a truncated file', () => {
         expect(() => parseRegister('Name,Town\nA,B\n', 1)).toThrow(/layout changed.*Organisation Name/);
         expect(() => parseRegister(`${HEADER}Acme,Bath,,Worker (A rating),Skilled Worker\n`)).toThrow(/only 1 rows/);

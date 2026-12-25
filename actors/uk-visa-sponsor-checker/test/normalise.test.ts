@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { looksLikeIndividual, nameKeys, normalise, splitTradingName } from '../src/normalise.js';
+import { isDanglingSoleTrader, looksLikeIndividual, nameKeys, normalise, splitTradingName } from '../src/normalise.js';
 
 describe('normalise', () => {
     it.each([
@@ -35,7 +35,9 @@ describe('splitTradingName', () => {
         ['PINAL DAYA, T/A LONDIS', 'PINAL DAYA', 'LONDIS'],
         ['Acme Ltd (T/A Bravo)', 'Acme Ltd', 'Bravo'],
         ['Acme Ltd', 'Acme Ltd', null],
-        ['Nirmalan T/A', 'Nirmalan T/A', null],
+        ['Nirmalan T/A', 'Nirmalan', null],
+        ['Jane Example T/A', 'Jane Example', null],
+        ['Acme Ltd trading as', 'Acme Ltd', null],
         ['Tata Steel UK Ltd', 'Tata Steel UK Ltd', null],
     ])('%s', (raw, legal, trading) => expect(splitTradingName(raw)).toEqual({ legal, trading }));
 });
@@ -50,4 +52,19 @@ describe('looksLikeIndividual', () => {
         ['Roofoods Ltd', true, false],
     ])('%s (trading name: %s) -> %s', (name, hasTrading, expected) =>
         expect(looksLikeIndividual(name, hasTrading)).toBe(expected));
+});
+
+describe('isDanglingSoleTrader', () => {
+    it.each([
+        ['Jane Example T/A', true],
+        ['Nirmalan T/A', true],
+        ['JANE EXAMPLE, T/A', true],
+        ['Jane Example trading as', true],
+        ['Acme Ltd T/A', false],
+        ['Example Care Services T/A', false],
+        ['Jane Example T/A Corner Shop', false],
+        ['Jane Example', false],
+        ['Tata Steel UK Ltd', false],
+        ['Unit 4 T/A', false],
+    ])('%s -> %s', (raw, expected) => expect(isDanglingSoleTrader(raw)).toBe(expected));
 });

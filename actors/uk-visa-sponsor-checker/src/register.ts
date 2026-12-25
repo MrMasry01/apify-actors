@@ -1,6 +1,6 @@
 import { parse } from 'csv-parse/sync';
 
-import { looksLikeIndividual, nameKeys, normalise, splitTradingName } from './normalise.js';
+import { isDanglingSoleTrader, looksLikeIndividual, nameKeys, normalise, splitTradingName } from './normalise.js';
 
 export const CONTENT_API_URL =
     'https://www.gov.uk/api/content/government/publications/register-of-licensed-sponsors-workers';
@@ -129,7 +129,8 @@ export function parseRegister(csv: string, minRows = MIN_EXPECTED_ROWS): { spons
         const key = [core || legal, legalForm, normalise(trading ?? ''), normalise(town!)].join('|');
         let sponsor = merged.get(key);
         if (!sponsor) {
-            const individual = looksLikeIndividual(legal, trading !== null);
+            // A dangling "T/A" with no trading name still marks a sole trader's entry.
+            const individual = looksLikeIndividual(legal, trading !== null) || isDanglingSoleTrader(name);
             sponsor = {
                 organisationName: individual ? (trading ?? '') : legal,
                 tradingName: individual ? null : trading,

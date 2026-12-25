@@ -69,7 +69,8 @@ export function nameKeys(raw: string): NameKeys {
     return { core, legalForm, brand, loose: drop(brand, LOOSE_WORDS) };
 }
 
-const TRADING_AS = /\s*,?\s*\(?\b(?:t\s*\/\s*as?|trading\s+as|t\.a\.)(?=[\s:\-])[\s:\-]*/i;
+// The lookahead also accepts the end of the name: the register holds entries that stop at "T/A".
+const TRADING_AS = /\s*,?\s*\(?\b(?:t\s*\/\s*as?|trading\s+as|t\.a\.)(?=[\s:\-]|$)[\s:\-]*/i;
 
 /** "Roofoods Ltd t/a Deliveroo" -> { legal: "Roofoods Ltd", trading: "Deliveroo" }. */
 export function splitTradingName(raw: string): { legal: string; trading: string | null } {
@@ -86,6 +87,18 @@ export function splitTradingName(raw: string): { legal: string; trading: string 
 const PERSONAL_TITLE = /^(?:mr|mrs|ms|miss|mx|dr|prof|professor|sir|rev|reverend)\b\.?\s/i;
 const ORGANISATION_WORD =
     /\b(?:ltd|limited|plc|llp|lp|cic|cio|inc|llc|gmbh|corp|company|co|partnership|partners|group|holdings|trust|council|university|college|school|academy|church|mosque|temple|charity|foundation|association|society|club|nhs|hospital|surgery|practice|clinic|pharmacy|care|services|solutions|restaurant|hotel|bank|centre|center|international|uk|the|and|&)\b/i;
+
+/**
+ * "Jane Example T/A" with nothing after the marker: a sole trader's entry that names no business.
+ * Nothing in it can be shown, so the caller withholds it. Names with an organisation word or a
+ * digit ("Acme Ltd T/A", "Unit 4 T/A") are left alone.
+ */
+export function isDanglingSoleTrader(raw: string): boolean {
+    const name = raw.replace(/\s+/g, ' ').trim();
+    if (!TRADING_AS.test(name)) return false;
+    const { legal, trading } = splitTradingName(name);
+    return trading === null && !ORGANISATION_WORD.test(legal) && !/\d/.test(legal);
+}
 
 /**
  * Sole traders appear in the register under their own name. That is personal data, which the
